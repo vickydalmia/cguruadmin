@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_christmas_top_brandses",
+  "info": {
+    "displayName": "Christmas Brands",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "heading": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "christmas.brand-item"
+    }
+  }
+}

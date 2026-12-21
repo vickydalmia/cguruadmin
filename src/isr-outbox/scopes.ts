@@ -10,6 +10,7 @@ import { entityDealPageSlug } from '../api/entity-deal-page/services/entity-deal
 import { DEFAULT_CONTENT_LOCALE } from '../constants/content-locales';
 import { DOCUMENT_WRITE_ACTIONS } from '../constants/document-write';
 import { BLACK_FRIDAY_PAGE_UID } from '../constants/black-friday-page';
+import { CHRISTMAS_PAGE_UID } from '../constants/christmas-page';
 import { FESTIVAL_PAGE_UID } from '../constants/festival-page';
 import {
   ABOUT_PAGE_SLUG,
@@ -149,6 +150,13 @@ export async function computeScope(
   if (uid === BLACK_FRIDAY_PAGE_UID) {
     return {
       slugs: await entityTemplateOwnerSlugs(strapi, 'blackFridayTemplate'),
+      sitemap: true,
+      refreshScopes: ['routes'],
+    };
+  }
+  if (uid === CHRISTMAS_PAGE_UID) {
+    return {
+      slugs: await entityTemplateOwnerSlugs(strapi, 'christmasTemplate'),
       sitemap: true,
       refreshScopes: ['routes'],
     };
@@ -368,7 +376,8 @@ export async function computeScope(
         : [];
     const festivalOwnerSlugs = await entityTemplateOwnerSlugs(strapi, 'festivalTemplate');
     const blackFridayOwnerSlugs = await entityTemplateOwnerSlugs(strapi, 'blackFridayTemplate');
-    const slugs = [...new Set([slug, ...campaignOwnerSlugs, ...festivalOwnerSlugs, ...blackFridayOwnerSlugs])];
+    const christmasOwnerSlugs = await entityTemplateOwnerSlugs(strapi, 'christmasTemplate');
+    const slugs = [...new Set([slug, ...campaignOwnerSlugs, ...festivalOwnerSlugs, ...blackFridayOwnerSlugs, ...christmasOwnerSlugs])];
     const routeMetadataChanged =
       data
       && typeof data === 'object'

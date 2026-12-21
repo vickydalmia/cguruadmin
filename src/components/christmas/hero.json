@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_christmas_heros",
+  "info": {
+    "displayName": "Christmas Hero",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 90
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 180
+    },
+    "ctaLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "ornaments": {
+      "type": "component",
+      "repeatable": true,
+      "component": "christmas.hero-ornament",
+      "max": 3
+    }
+  }
+}

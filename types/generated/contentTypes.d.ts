@@ -772,6 +772,7 @@ export interface ApiBankBank extends Struct.CollectionTypeSchema {
         'independenceDayTemplate',
         'festivalTemplate',
         'blackFridayTemplate',
+        'christmasTemplate',
       ]
     > &
       Schema.Attribute.Required &
@@ -1025,6 +1026,7 @@ export interface ApiBrandBrand extends Struct.CollectionTypeSchema {
         'independenceDayTemplate',
         'festivalTemplate',
         'blackFridayTemplate',
+        'christmasTemplate',
       ]
     > &
       Schema.Attribute.Required &
@@ -1268,6 +1270,7 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
         'independenceDayTemplate',
         'festivalTemplate',
         'blackFridayTemplate',
+        'christmasTemplate',
       ]
     > &
       Schema.Attribute.Required &
@@ -1313,6 +1316,102 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     websiteUrl: Schema.Attribute.String;
+  };
+}
+
+export interface ApiChristmasPageChristmasPage extends Struct.SingleTypeSchema {
+  collectionName: 'christmas_pages';
+  info: {
+    description: 'Christmas design and content for its single Store, Brand, Category or Bank owner.';
+    displayName: 'Christmas Template';
+    pluralName: 'christmas-pages';
+    singularName: 'christmas-page';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    i18n: {
+      localized: true;
+    };
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    enabled: Schema.Attribute.Boolean &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }> &
+      Schema.Attribute.DefaultTo<false>;
+    exploreCategories: Schema.Attribute.Component<
+      'christmas.explore-categories',
+      false
+    > &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    faq: Schema.Attribute.Component<'home.faq-block', false> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    featured: Schema.Attribute.Component<'christmas.featured', false> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    hero: Schema.Attribute.Component<'christmas.hero', false> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    locale: Schema.Attribute.String;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::christmas-page.christmas-page'
+    >;
+    popularSearches: Schema.Attribute.Component<
+      'home.popular-searches',
+      false
+    > &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    productSection: Schema.Attribute.Component<
+      'christmas.product-section',
+      false
+    > &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    topBrands: Schema.Attribute.Component<'christmas.top-brands', false> &
+      Schema.Attribute.SetPluginOptions<{
+        i18n: {
+          localized: true;
+        };
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -3596,6 +3695,7 @@ export interface ApiStoreStore extends Struct.CollectionTypeSchema {
         'independenceDayTemplate',
         'festivalTemplate',
         'blackFridayTemplate',
+        'christmasTemplate',
       ]
     > &
       Schema.Attribute.Required &
@@ -4917,6 +5017,7 @@ declare module '@strapi/strapi' {
       'api::brand.brand': ApiBrandBrand;
       'api::career-page.career-page': ApiCareerPageCareerPage;
       'api::category.category': ApiCategoryCategory;
+      'api::christmas-page.christmas-page': ApiChristmasPageChristmasPage;
       'api::contact-page.contact-page': ApiContactPageContactPage;
       'api::coupon.coupon': ApiCouponCoupon;
       'api::culture-page.culture-page': ApiCulturePageCulturePage;

@@ -736,6 +736,178 @@ export interface CareerValueCard extends Struct.ComponentSchema {
   };
 }
 
+export interface ChristmasBrandItem extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_brand_items';
+  info: {
+    displayName: 'Christmas Brand';
+    icon: 'star';
+  };
+  attributes: {
+    brand: Schema.Attribute.Relation<'oneToOne', 'api::brand.brand'>;
+    discountText: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 32;
+      }>;
+    store: Schema.Attribute.Relation<'oneToOne', 'api::store.store'>;
+  };
+}
+
+export interface ChristmasExploreCategories extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_explore_categorieses';
+  info: {
+    displayName: 'Christmas Explore Categories';
+    icon: 'star';
+  };
+  attributes: {
+    categories: Schema.Attribute.Component<'festival.category-selection', true>;
+    enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    heading: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60;
+      }>;
+    offersPerLoad: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 24;
+          min: 4;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<12>;
+    showAllDeals: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+  };
+}
+
+export interface ChristmasFeatured extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_featureds';
+  info: {
+    displayName: 'Christmas Featured Coupons';
+    icon: 'star';
+  };
+  attributes: {
+    categories: Schema.Attribute.Component<'festival.category-selection', true>;
+    enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    eyebrow: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    heading: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60;
+      }>;
+    offersPerTab: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 24;
+          min: 2;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<8>;
+  };
+}
+
+export interface ChristmasHero extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_heros';
+  info: {
+    displayName: 'Christmas Hero';
+    icon: 'star';
+  };
+  attributes: {
+    ctaLabel: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    description: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 180;
+      }>;
+    enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    eyebrow: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60;
+      }>;
+    ornaments: Schema.Attribute.Component<'christmas.hero-ornament', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 3;
+        },
+        number
+      >;
+    title: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 90;
+      }>;
+  };
+}
+
+export interface ChristmasHeroOrnament extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_hero_ornaments';
+  info: {
+    description: 'One Store or Brand logo inside a hanging ornament';
+    displayName: 'Christmas Ornament';
+    icon: 'star';
+  };
+  attributes: {
+    brand: Schema.Attribute.Relation<'oneToOne', 'api::brand.brand'>;
+    label: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    store: Schema.Attribute.Relation<'oneToOne', 'api::store.store'>;
+  };
+}
+
+export interface ChristmasProductSection extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_product_sections';
+  info: {
+    displayName: 'Christmas Product Deals';
+    icon: 'star';
+  };
+  attributes: {
+    categories: Schema.Attribute.Component<'festival.product-category', true>;
+    dealLimit: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 24;
+          min: 4;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<12>;
+    enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    eyebrow: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    heading: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    items: Schema.Attribute.Component<'festival.product-slide', true>;
+  };
+}
+
+export interface ChristmasTopBrands extends Struct.ComponentSchema {
+  collectionName: 'components_christmas_top_brandses';
+  info: {
+    displayName: 'Christmas Brands';
+    icon: 'star';
+  };
+  attributes: {
+    enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    eyebrow: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    heading: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 60;
+      }>;
+    items: Schema.Attribute.Component<'christmas.brand-item', true>;
+  };
+}
+
 export interface ContactContactMethod extends Struct.ComponentSchema {
   collectionName: 'components_contact_contact_methods';
   info: {
@@ -3959,6 +4131,13 @@ declare module '@strapi/strapi' {
       'career.jobs-section': CareerJobsSection;
       'career.life': CareerLife;
       'career.value-card': CareerValueCard;
+      'christmas.brand-item': ChristmasBrandItem;
+      'christmas.explore-categories': ChristmasExploreCategories;
+      'christmas.featured': ChristmasFeatured;
+      'christmas.hero': ChristmasHero;
+      'christmas.hero-ornament': ChristmasHeroOrnament;
+      'christmas.product-section': ChristmasProductSection;
+      'christmas.top-brands': ChristmasTopBrands;
       'contact.contact-method': ContactContactMethod;
       'contact.form': ContactForm;
       'contact.hero': ContactHero;

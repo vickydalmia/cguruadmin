@@ -59,6 +59,7 @@ describe('write-validation step order', () => {
       'validateDealOfTheDaySectionLimits',
       'validateFestivalPage',
       'validateBlackFridayPage',
+      'validateChristmasPage',
       'validateIndependenceDaySale',
       'validateTelegramPage',
       'validateTelegramSettings',

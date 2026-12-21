@@ -1,0 +1,107 @@
+{
+  "kind": "singleType",
+  "collectionName": "christmas_pages",
+  "info": {
+    "singularName": "christmas-page",
+    "pluralName": "christmas-pages",
+    "displayName": "Christmas Template",
+    "description": "Christmas design and content for its single Store, Brand, Category or Bank owner."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "hero": {
+      "type": "component",
+      "repeatable": false,
+      "component": "christmas.hero",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "topBrands": {
+      "type": "component",
+      "repeatable": false,
+      "component": "christmas.top-brands",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "featured": {
+      "type": "component",
+      "repeatable": false,
+      "component": "christmas.featured",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "productSection": {
+      "type": "component",
+      "repeatable": false,
+      "component": "christmas.product-section",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "exploreCategories": {
+      "type": "component",
+      "repeatable": false,
+      "component": "christmas.explore-categories",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "faq": {
+      "type": "component",
+      "repeatable": false,
+      "component": "home.faq-block",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    },
+    "popularSearches": {
+      "type": "component",
+      "repeatable": false,
+      "component": "home.popular-searches",
+      "pluginOptions": {
+        "i18n": {
+          "localized": true
+        }
+      }
+    }
+  }
+}

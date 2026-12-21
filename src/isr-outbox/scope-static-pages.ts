@@ -3,6 +3,7 @@
 // which keeps the computeScope coordinator.
 
 import { BLACK_FRIDAY_PAGE_UID } from '../constants/black-friday-page';
+import { CHRISTMAS_PAGE_UID } from '../constants/christmas-page';
 import { FESTIVAL_PAGE_UID } from '../constants/festival-page';
 
 export const CHROME_UIDS = new Set(['api::menu.menu', 'api::footer.footer', 'api::global.global']);
@@ -19,10 +20,11 @@ export const TELEGRAM_CONFIG_UID = 'api::telegram.telegram';
 /** Campaign singleton → the entity page template whose owner renders it. */
 export const CAMPAIGN_TEMPLATE_BY_PAGE_UID: Record<
   string,
-  'dealTemplate' | 'independenceDayTemplate' | 'festivalTemplate' | 'blackFridayTemplate'
+  'dealTemplate' | 'independenceDayTemplate' | 'festivalTemplate' | 'blackFridayTemplate' | 'christmasTemplate'
 > = {
   [FESTIVAL_PAGE_UID]: 'festivalTemplate',
   [BLACK_FRIDAY_PAGE_UID]: 'blackFridayTemplate',
+  [CHRISTMAS_PAGE_UID]: 'christmasTemplate',
   [DOTD_PAGE_UID]: 'dealTemplate',
   [INDEPENDENCE_DAY_SALE_PAGE_UID]: 'independenceDayTemplate',
 };

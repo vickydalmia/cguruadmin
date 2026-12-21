@@ -283,9 +283,12 @@ export function createEntityCouponLayoutService({
         config,
         entity.slug,
       );
-      // The Black Friday template renders each category's saved Coupon order.
+      // The Black Friday and Christmas templates render each category's saved Coupon order.
       const templateOwnerPaths = config.uid === 'api::category.category'
-        ? (await entityTemplateOwnerSlugs(strapi, 'blackFridayTemplate')).map((slug) => `/${slug}/`)
+        ? [...new Set((await Promise.all([
+          entityTemplateOwnerSlugs(strapi, 'blackFridayTemplate'),
+          entityTemplateOwnerSlugs(strapi, 'christmasTemplate'),
+        ])).flat())].map((slug) => `/${slug}/`)
         : [];
       if (pagePaths.length === 0) {
         strapi.log.warn(

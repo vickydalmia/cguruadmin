@@ -17,6 +17,7 @@ const PAGE_TEMPLATE_LABELS: Record<string, string> = {
   independenceDayTemplate: 'Independence Day Template',
   festivalTemplate: 'Festival Template',
   blackFridayTemplate: 'Black Friday Template',
+  christmasTemplate: 'Christmas Template',
 };
 
 // Keep Strapi's native field state, accessibility, focus and validation. Only
