@@ -135,8 +135,8 @@ export async function curatedSourcePaths(
   }
   if (['festival.offer-slide', 'festival.category-selection', 'festival.product-slide', 'festival.product-category'].includes(sourceUid)) {
     const { entityTemplateOwnerSlugs } = await import('../api/site-configuration/services/entity-template-owners');
-    // Category and product rows are shared by the Festival and Black Friday pages.
-    const templates = sourceUid === 'festival.offer-slide' ? ['festivalTemplate'] as const : ['festivalTemplate', 'blackFridayTemplate'] as const;
+    // Category and product rows are shared by the Festival, Black Friday and Christmas pages.
+    const templates = sourceUid === 'festival.offer-slide' ? ['festivalTemplate'] as const : ['festivalTemplate', 'blackFridayTemplate', 'christmasTemplate'] as const;
     const slugs = (await Promise.all(templates.map((template) => entityTemplateOwnerSlugs(strapi, template)))).flat();
     return [...new Set(slugs)].map((slug) => `/${slug}/`);
   }

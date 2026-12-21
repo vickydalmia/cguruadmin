@@ -23,6 +23,7 @@ const SINGLETON_TEMPLATES = new Set<EntityPageTemplate>([
   'independenceDayTemplate',
   'festivalTemplate',
   'blackFridayTemplate',
+  'christmasTemplate',
 ]);
 
 export function isEntityTemplateUid(uid: string): boolean {

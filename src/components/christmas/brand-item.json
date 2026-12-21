@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_christmas_brand_items",
+  "info": {
+    "displayName": "Christmas Brand",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "store": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::store.store"
+    },
+    "brand": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::brand.brand"
+    },
+    "discountText": {
+      "type": "string",
+      "maxLength": 32
+    }
+  }
+}

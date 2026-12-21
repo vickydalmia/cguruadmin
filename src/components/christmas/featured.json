@@ -1,0 +1,33 @@
+{
+  "collectionName": "components_christmas_featureds",
+  "info": {
+    "displayName": "Christmas Featured Coupons",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "heading": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "offersPerTab": {
+      "type": "integer",
+      "default": 8,
+      "min": 2,
+      "max": 24
+    },
+    "categories": {
+      "type": "component",
+      "repeatable": true,
+      "component": "festival.category-selection"
+    }
+  }
+}

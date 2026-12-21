@@ -2,7 +2,9 @@ import { validateSaleStripForWrite } from '../../api/global/services/sale-strip-
 import { validateFestivalPage } from '../../api/festival-page/services/festival-validation';
 import { FESTIVAL_PAGE_UID } from '../../constants/festival-page';
 import { validateBlackFridayPage } from '../../api/black-friday-page/services/black-friday-validation';
+import { validateChristmasPage } from '../../api/christmas-page/services/christmas-validation';
 import { BLACK_FRIDAY_PAGE_UID } from '../../constants/black-friday-page';
+import { CHRISTMAS_PAGE_UID } from '../../constants/christmas-page';
 import { validateSubscriptionContent } from '../../api/subscription-page/services/subscription-validation';
 import { validateSubscriptionRoutes } from '../../api/subscription-page/services/subscription-route-validation';
 import { SUBSCRIPTION_PAGE_UID } from '../../api/subscription-page/services/subscription-route';
@@ -366,6 +368,12 @@ export const COLLECTED_STEPS: readonly ValidationStep[] = [
     actions: CREATE_UPDATE,
     applies: (uid) => uid === BLACK_FRIDAY_PAGE_UID,
     run: ({ data }) => validateBlackFridayPage(data),
+  },
+  {
+    name: 'validateChristmasPage',
+    actions: CREATE_UPDATE,
+    applies: (uid) => uid === CHRISTMAS_PAGE_UID,
+    run: ({ data }) => validateChristmasPage(data),
   },
   {
     name: 'validateIndependenceDaySale',

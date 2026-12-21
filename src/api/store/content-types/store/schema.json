@@ -33,7 +33,8 @@
         "dealTemplate",
         "independenceDayTemplate",
         "festivalTemplate",
-        "blackFridayTemplate"
+        "blackFridayTemplate",
+        "christmasTemplate"
       ],
       "default": "default",
       "required": true

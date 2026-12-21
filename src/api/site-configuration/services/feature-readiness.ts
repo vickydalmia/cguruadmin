@@ -1,4 +1,5 @@
 import { blackFridayTemplateEnabled } from '../../black-friday-page/services/black-friday-content';
+import { christmasTemplateEnabled } from '../../christmas-page/services/christmas-content';
 import { FESTIVAL_POPULATE, festivalTemplateEnabled } from '../../festival-page/services/festival-content';
 import type { Core } from '@strapi/strapi';
 import {
@@ -42,13 +43,19 @@ async function singletonReady(
   feature: FeatureDefinition,
 ): Promise<{ ready: boolean; reason?: string; activationEnabled?: boolean }> {
   const row: any = await strapi.documents(feature.sourceUid as any).findFirst({
-    ...(feature.key === 'blackFriday' ? {} : { populate: (feature.key === 'festival' ? FESTIVAL_POPULATE : '*') as any }),
+    ...(feature.key === 'blackFriday' || feature.key === 'christmas' ? {} : { populate: (feature.key === 'festival' ? FESTIVAL_POPULATE : '*') as any }),
   });
 
   if (feature.key === 'blackFriday') {
     const activationEnabled = blackFridayTemplateEnabled(row);
     return { ready: true, activationEnabled,
       ...(!activationEnabled ? { reason: 'Enable the Black Friday template in its settings.' } : {}) };
+  }
+
+  if (feature.key === 'christmas') {
+    const activationEnabled = christmasTemplateEnabled(row);
+    return { ready: true, activationEnabled,
+      ...(!activationEnabled ? { reason: 'Enable the Christmas template in its settings.' } : {}) };
   }
 
   if (feature.key === 'festival') {

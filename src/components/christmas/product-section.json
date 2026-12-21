@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_christmas_product_sections",
+  "info": {
+    "displayName": "Christmas Product Deals",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "heading": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "dealLimit": {
+      "type": "integer",
+      "default": 12,
+      "min": 4,
+      "max": 24
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "festival.product-slide"
+    },
+    "categories": {
+      "type": "component",
+      "repeatable": true,
+      "component": "festival.product-category"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_christmas_hero_ornaments",
+  "info": {
+    "displayName": "Christmas Ornament",
+    "description": "One Store or Brand logo inside a hanging ornament",
+    "icon": "star"
+  },
+  "options": {},
+  "attributes": {
+    "store": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::store.store"
+    },
+    "brand": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::brand.brand"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 40
+    }
+  }
+}
