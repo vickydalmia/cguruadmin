@@ -17,6 +17,7 @@ import type { Core } from '@strapi/strapi';
 import { TranslationError } from './errors';
 import { heroOfferIdentityName } from './hero-offer-identity';
 import { manualFooterEntityName } from './manual-footer-entity-names';
+import { altTextEntityName } from './alt-text-entity-names';
 
 /** Dot-joined path of a translatable value inside one entry. */
 export type LeafPath = string;
@@ -217,7 +218,8 @@ export function collectTranslatableLeaves(
             && fieldValue.trim() === value.store.name.trim()
             ? value.store.name.trim()
             : uid === 'api::footer.footer' && schemaUid === 'nav.link' && key === 'label'
-              ? manualFooterEntityName(value) : undefined;
+              ? manualFooterEntityName(value)
+              : insideComponent && key === 'altText' ? altTextEntityName(value) : undefined;
           const linkedOfferName = uid === 'api::homepage.homepage'
             && schemaUid === 'home.hero-product' && key === 'titleOverride'
             ? heroOfferIdentityName(value, fieldValue) : undefined;
@@ -229,7 +231,9 @@ export function collectTranslatableLeaves(
             value: fieldValue,
             ...(linkedEntityName ? {
               linkedEntityName,
-              note: 'This label is the linked entity’s official name; it may retain its original spelling.',
+              note: key === 'altText'
+                ? 'This alt text is exactly a store or brand name; it may retain its original spelling.'
+                : 'This label is the linked entity’s official name; it may retain its original spelling.',
             } : {}),
             ...(linkedOfferName ? {
               linkedOfferName,

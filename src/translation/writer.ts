@@ -21,6 +21,7 @@ import { sanitizeRichtextData } from '../utils/sanitize-richtext';
 import { normaliseTextFields } from '../utils/text-field-validation';
 import { translationPopulate } from './populate';
 import { verifyManualFooterEntityNames } from './manual-footer-entity-names';
+import { verifyAltTextEntityNames } from './alt-text-entity-names';
 
 /**
  * The write pipeline's mutators (richtext allowlist, trim/collapse) change
@@ -74,6 +75,7 @@ export async function loadPopulatedEntry(
     populate: translationPopulate(strapi, uid),
   } as any);
   await verifyManualFooterEntityNames(strapi, uid, [entry], locale);
+  await verifyAltTextEntityNames(strapi, [entry], locale);
   return entry;
 }
 
@@ -93,6 +95,7 @@ export async function loadPopulatedEntries(
     populate: translationPopulate(strapi, uid),
   } as any)) ?? [];
   await verifyManualFooterEntityNames(strapi, uid, entries, locale);
+  await verifyAltTextEntityNames(strapi, entries, locale);
   return entries;
 }
 

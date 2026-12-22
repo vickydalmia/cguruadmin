@@ -44,6 +44,17 @@ describe('homepage hero offer identity', () => {
     },
   );
 
+  it('matches the store name case-insensitively and keeps the editor spelling', () => {
+    const adidas = { documentId: 'coupon-2', stores: [{ documentId: 'adidas', name: 'adidas KSA' }], brands: [] };
+    const leaves = collectTranslatableLeaves(strapi, 'api::homepage.homepage', {
+      hero: { products: [{ entityType: 'coupon', coupon: adidas, titleOverride: ' Adidas KSA ' }] },
+    });
+    expect(leaves[0].linkedOfferName).toBe('Adidas KSA');
+    expect(validateTranslatedBatch(leaves, { [leaves[0].path]: 'Adidas KSA' }, arabic)).toEqual([]);
+    // The exemption covers only an unchanged spelling, not a different case.
+    expect(validateTranslatedBatch(leaves, { [leaves[0].path]: 'adidas KSA' }, arabic)).toHaveLength(1);
+  });
+
   it('uses only the selected backend entity, including the schema default', () => {
     expect(heroOfferIdentityName({ entityType: 'coupon', coupon, deal }, brand.name)).toBeUndefined();
     expect(heroOfferIdentityName({ entityType: 'deal', coupon, deal }, store.name)).toBeUndefined();

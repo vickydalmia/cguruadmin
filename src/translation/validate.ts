@@ -447,8 +447,13 @@ export function validateTranslatedBatch(
         && Boolean(leaf.linkedOfferName)
         && leaf.value.trim() === leaf.linkedOfferName
         && value.trim() === leaf.linkedOfferName;
+      const exactAltTextEntityName = /(?:^|\.)altText$/u.test(leaf.path)
+        && Boolean(leaf.linkedEntityName)
+        && leaf.value.trim() === leaf.linkedEntityName
+        && value.trim() === leaf.linkedEntityName;
       const enforceTranslatedProse =
         !actualEntityName && !exactLinkedEntityName && !exactLinkedOfferName
+        && !exactAltTextEntityName
         && hasEnglishText(leaf.value);
       if (enforceTranslatedProse && sameVisibleText(leaf.value, value)) {
         problems.push('untranslated-source');

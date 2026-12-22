@@ -32,6 +32,7 @@ import {
 } from './writer';
 import { DEFAULT_CONTENT_LOCALE } from '../constants/content-locales';
 import { verifyManualFooterEntityNames } from './manual-footer-entity-names';
+import { verifyAltTextEntityNames } from './alt-text-entity-names';
 import { sourceContentHash } from './source-hash';
 import { translationPromptFingerprint } from './prompts';
 import { unicodeScriptPattern, type ContentLocale } from './locales/resolve';
@@ -108,6 +109,7 @@ async function* defaultLocaleEntries(
     } as any);
     if (!rows?.length) return;
     await verifyManualFooterEntityNames(strapi, uid, rows, DEFAULT_CONTENT_LOCALE);
+    await verifyAltTextEntityNames(strapi, rows, DEFAULT_CONTENT_LOCALE);
     lastId = Number(rows[rows.length - 1].id);
     yield { entries: rows, lastId };
     if (rows.length < PAGE_SIZE) return;
