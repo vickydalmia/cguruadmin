@@ -6,6 +6,7 @@
 import type { Core } from '@strapi/strapi';
 import type { TranslationConfig } from './config';
 import { TranslationError } from './errors';
+import { resolveChunkLeniently, type FieldReview } from './lenient-resolution';
 import type { TranslatableLeaf } from './field-map';
 import { unicodeScriptPattern, type ContentLocale } from './locales/resolve';
 import { editorSystemPrompt, writerSystemPrompt } from './prompts';
@@ -24,9 +25,12 @@ import {
 export type EntryTranslation = {
   /** path → final target-locale text, one entry per input leaf. */
   translations: Map<string, string>;
-  /** Kept for status compatibility; a successful strict pass is never review-only. */
+  /** True when any field was published leniently and should be checked in Strapi. */
   needsReview: boolean;
+  /** One editor-facing line per field that is not a clean translation. */
   reviewNotes: string[];
+  /** Fields to re-translate on the next run instead of reusing from memory. */
+  reviewPaths: string[];
   inputTokens: number;
   outputTokens: number;
   model: string;
@@ -269,18 +273,6 @@ function pickBatchKeys(
   );
 }
 
-function restoredBatch(
-  batch: Record<string, unknown>,
-  masks: ReadonlyMap<string, ProtectedValueMask>,
-): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(batch).map(([path, value]) => [
-      path,
-      typeof value === 'string' ? masks.get(path)?.restore(value) ?? value : value,
-    ]),
-  );
-}
-
 function expectedVerdicts(verdicts: readonly LeafVerdict[]): LeafVerdict[] {
   return verdicts.filter(
     (verdict) => !verdict.problems.includes('unexpected-key'),
@@ -300,7 +292,7 @@ export async function translateEntryLeaves(
   const editorSystem = editorSystemPrompt(strapi, locale);
   const targetScript = unicodeScriptPattern(locale.script);
   const translations = new Map<string, string>();
-  const reviewNotes: string[] = [];
+  const reviews: FieldReview[] = [];
   let inputTokens = 0;
   let outputTokens = 0;
   let model = config.model;
@@ -405,7 +397,8 @@ export async function translateEntryLeaves(
         );
       }
     }
-    requireClean('writer', chunk, writerBatch, masks);
+    // No writer-stage rejection: the editor pass gets the draft either way,
+    // and each field is resolved on its own below.
 
     const edited = await completeWithRetry(provider, config, {
       system: editorSystem,
@@ -438,20 +431,24 @@ export async function translateEntryLeaves(
         );
       }
     }
-    const cleanEditorBatch = restoredBatch(
-      requireClean('editor', chunk, editorBatch, masks),
-      masks,
-    );
-
-    for (const leaf of chunk) {
-      translations.set(leaf.path, cleanEditorBatch[leaf.path] as string);
+    const resolved = resolveChunkLeniently(chunk, writerBatch, editorBatch, targetScript, masks);
+    if (resolved.nothingTranslated) {
+      // Not one usable field: a provider or parsing failure, not editor
+      // input. Fail the job so it retries instead of publishing all-English.
+      requireClean('editor', chunk, editorBatch, masks);
+      throw new TranslationError('TRANSLATION_QUALITY_GATE_FAILED', {
+        detail: 'editor output contained no usable translation',
+      });
     }
+    for (const [path, value] of resolved.values) translations.set(path, value);
+    reviews.push(...resolved.reviews);
   }
 
   return {
     translations,
-    needsReview: false,
-    reviewNotes,
+    needsReview: reviews.length > 0,
+    reviewNotes: reviews.map((review) => review.note),
+    reviewPaths: reviews.map((review) => review.path),
     inputTokens,
     outputTokens,
     model,

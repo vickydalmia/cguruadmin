@@ -206,24 +206,29 @@ async function flushInputs(
   return enqueued;
 }
 
-function completeMemory(
+const LENIENT_PROBLEMS = new Set(['untranslated-source', 'target-language-missing']);
+
+export function completeMemory(
   translations: Record<string, string> | null,
   leaves: ReturnType<typeof collectTranslatableLeaves>,
   locale: ContentLocale,
+  needsReview = false,
 ): translations is Record<string, string> {
-  return Boolean(
-    translations &&
-      leaves.every(
-        (leaf) =>
-          typeof translations[leaf.path] === 'string' &&
-          translations[leaf.path].trim().length > 0,
-      ) &&
-      validateTranslatedBatch(
-        leaves,
-        translations,
-        unicodeScriptPattern(locale.script),
-      ).length === 0,
-  );
+  if (
+    !translations ||
+    !leaves.every(
+      (leaf) =>
+        typeof translations[leaf.path] === 'string' &&
+        translations[leaf.path].trim().length > 0,
+    )
+  ) {
+    return false;
+  }
+  // A leniently published entry (flagged for review in Strapi) stores
+  // untranslated-looking text on purpose; only a real defect makes it stale.
+  return validateTranslatedBatch(leaves, translations, unicodeScriptPattern(locale.script))
+    .every((verdict) => needsReview
+      && verdict.problems.every((problem) => LENIENT_PROBLEMS.has(problem)));
 }
 
 function cloneScan(scan: CandidateScan): CandidateScan {
@@ -404,6 +409,7 @@ async function scanContentCandidates(
             state?.translations ?? null,
             leaves,
             locale,
+            state?.needsReview === true,
           );
           const textCurrent =
             !options.force && state?.sourceHash === hash && memoryComplete;

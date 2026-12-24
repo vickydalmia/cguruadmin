@@ -529,6 +529,48 @@ describe('TranslationDispatcher — hash-current content', () => {
     mocks.store.upsertState.mockClear();
   });
 
+  it('publishes a leniently resolved entry, flags it for review and re-translates the flagged field next time', async () => {
+    const leaves = [
+      { path: 'name', kind: 'plain' as const, value: 'Store' },
+      { path: 'hero.banners.0.altText', kind: 'plain' as const, value: 'Dyson sale' },
+    ];
+    mocks.store.claim.mockResolvedValueOnce(contentJob);
+    mocks.loadPopulatedEntry.mockResolvedValueOnce(source).mockResolvedValueOnce(source);
+    mocks.collectTranslatableLeaves.mockReturnValue(leaves);
+    mocks.store.readState.mockResolvedValueOnce(null);
+    mocks.translateEntryLeaves.mockResolvedValueOnce({
+      translations: new Map([['name', 'المتجر'], ['hero.banners.0.altText', 'Dyson sale']]),
+      needsReview: true,
+      reviewNotes: ['hero.banners.0.altText: published "Dyson sale", which looks untranslated'],
+      reviewPaths: ['hero.banners.0.altText'],
+      inputTokens: 4,
+      outputTokens: 2,
+      model: 'fake',
+    });
+    mocks.writeLocaleVersion.mockResolvedValueOnce({
+      skippedRelations: [], missingDependencies: [], created: false,
+    });
+    mocks.store.upsertState.mockClear();
+    mocks.logTranslation.mockClear();
+
+    await expect(dispatcher().dispatchOne()).resolves.toBe(true);
+
+    expect(mocks.writeLocaleVersion).toHaveBeenCalledTimes(1);
+    const success = mocks.store.upsertState.mock.calls.at(-1)?.[3] as any;
+    expect(success).toMatchObject({
+      needsReview: true,
+      reviewNotes: expect.stringContaining('hero.banners.0.altText'),
+      translations: { name: 'المتجر', 'hero.banners.0.altText': 'Dyson sale' },
+    });
+    expect(Object.keys(success.leafSourceHashes)).toEqual(['name']);
+    expect(mocks.logTranslation).toHaveBeenCalledWith(
+      expect.anything(), 'warn', 'translation.job_needs_review',
+      expect.objectContaining({ fields: ['hero.banners.0.altText'], alert: true }),
+    );
+    mocks.writeLocaleVersion.mockClear();
+    mocks.store.upsertState.mockClear();
+  });
+
   it('does not repeat an unchanged terminal content failure every night', async () => {
     const nightlyJob = { ...contentJob, reason: 'nightly consistency' };
     mocks.store.claim.mockResolvedValueOnce(nightlyJob);

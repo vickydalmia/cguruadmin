@@ -32,6 +32,7 @@ describe('translation backfill client helpers', () => {
       pending: 12,
       processing: 2,
       blocked: 0,
+      needsReview: 0,
       failed: 3,
       delivered: 900,
       deliveredToday: 40,

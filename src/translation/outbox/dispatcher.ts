@@ -655,6 +655,18 @@ export class TranslationDispatcher {
       translations = new Map([...fields.reused, ...result.translations]);
       needsReview = result.needsReview;
       reviewNotes = result.reviewNotes;
+      // A field published leniently keeps no fingerprint, so the next run
+      // re-translates it instead of reusing the flagged text from memory.
+      for (const path of result.reviewPaths ?? []) delete leafSourceHashes[path];
+      if (needsReview) {
+        logTranslation(this.strapi, 'warn', 'translation.job_needs_review', {
+          jobId: job.id,
+          eventKey: job.eventKey,
+          fields: result.reviewPaths,
+          notes: reviewNotes.join('\n').slice(0, 2_000),
+          alert: true,
+        });
+      }
       usage = {
         tokensIn: result.inputTokens,
         tokensOut: result.outputTokens,
