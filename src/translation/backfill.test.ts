@@ -79,7 +79,7 @@ vi.mock('./populate', () => ({ translationPopulate: vi.fn(() => ({})) }));
 vi.mock('./source-hash', () => ({ sourceContentHash: vi.fn(() => 'hash') }));
 vi.mock('./prompts', () => ({ translationPromptFingerprint: vi.fn(() => 'prompt') }));
 
-import { enqueueTranslationBackfill, estimateTranslationBackfill } from './backfill';
+import { completeMemory, enqueueTranslationBackfill, estimateTranslationBackfill } from './backfill';
 
 // No localized content types: the content waves are empty and only the
 // dictionary contributes — which is exactly what these tests pin.
@@ -529,5 +529,25 @@ describe('repair selection', () => {
     // Progress is reported after each page, so the first page's total is seen
     // before the second page is scanned.
     expect(progress).toContain(50);
+  });
+});
+
+describe('repair-scan memory check for leniently published entries', () => {
+  const arabicLocale = { code: 'ar', script: 'Arab' } as any;
+  const leaves = [
+    { path: 'hero.heading', kind: 'plain', value: 'Christmas offers' },
+    { path: 'hero.banners.0.altText', kind: 'plain', value: 'Dyson sale' },
+  ] as any;
+  const memory = { 'hero.heading': 'عروض الكريسماس', 'hero.banners.0.altText': 'Dyson sale' };
+
+  it('treats untranslated-looking text as stale unless the entry is flagged for review', () => {
+    expect(completeMemory(memory, leaves, arabicLocale)).toBe(false);
+    expect(completeMemory(memory, leaves, arabicLocale, true)).toBe(true);
+  });
+
+  it('still treats missing or factually broken memory as stale when flagged', () => {
+    expect(completeMemory({ 'hero.heading': 'عروض' }, leaves, arabicLocale, true)).toBe(false);
+    const priced = [{ path: 'title', kind: 'plain', value: 'Save AED 150' }] as any;
+    expect(completeMemory({ title: 'وفّر' }, priced, arabicLocale, true)).toBe(false);
   });
 });

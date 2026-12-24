@@ -16,6 +16,7 @@ export type TranslationOutboxStatus = {
   outbox: {
     counts: Record<string, number>;
     deliveredToday: number;
+    needsReview?: number;
     costTodayUsd: number;
     estimatedCostTodayUsd: number;
     dailyBudgetUsd: number | null;
@@ -86,6 +87,7 @@ export type QueueSummary = {
   processing: number;
   failed: number;
   blocked: number;
+  needsReview: number;
   delivered: number;
   deliveredToday: number;
   costTodayUsd: number;
@@ -200,6 +202,7 @@ export function queueSummary(status: TranslationOutboxStatus): QueueSummary {
     processing: count(counts, 'processing'),
     failed: count(counts, 'failed'),
     blocked: count(counts, 'blocked'),
+    needsReview: Number(status.outbox?.needsReview ?? 0) || 0,
     delivered: count(counts, 'delivered'),
     deliveredToday: Number(status.outbox?.deliveredToday ?? 0) || 0,
     costTodayUsd: Number(status.outbox?.costTodayUsd ?? 0) || 0,

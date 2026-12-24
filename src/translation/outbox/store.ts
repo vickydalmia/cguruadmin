@@ -375,6 +375,8 @@ export type TranslationOutboxSummary = {
   deliveredToday: number;
   costTodayUsd: number;
   estimatedCostTodayUsd: number;
+  /** Entries published leniently that an editor should check in Strapi. */
+  needsReview: number;
 };
 
 export class TranslationOutboxStore {
@@ -883,7 +885,7 @@ export class TranslationOutboxStore {
       )
       .groupBy('event_key')
       .as('latest_ids');
-    const [latestRows, oldestRow, expiredRow, todayRow, usageRow, historyRow] = await Promise.all([
+    const [latestRows, oldestRow, expiredRow, todayRow, usageRow, historyRow, reviewRow] = await Promise.all([
       connection(`${TRANSLATION_OUTBOX_TABLE} as latest`)
         .join(latestIds, function joinLatest(this: any) {
           this.on('latest.event_key', '=', 'latest_ids.event_key').andOn(
@@ -922,6 +924,10 @@ export class TranslationOutboxStore {
         .where({ status: 'failed' })
         .count({ count: '*' })
         .first(),
+      connection(TRANSLATION_STATE_TABLE)
+        .where({ needs_review: true })
+        .count({ count: '*' })
+        .first(),
     ]);
     const countRows = (latestRows as any)?.rows ?? latestRows ?? [];
     const counts = Object.fromEntries(
@@ -939,6 +945,7 @@ export class TranslationOutboxStore {
       deliveredToday: Number((todayRow as any)?.count ?? 0),
       costTodayUsd: Number((usageRow as any)?.cost ?? 0),
       estimatedCostTodayUsd: Number((usageRow as any)?.estimated_cost ?? 0),
+      needsReview: Number((reviewRow as any)?.count ?? 0),
     };
   }
 

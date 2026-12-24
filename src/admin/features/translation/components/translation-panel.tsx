@@ -75,8 +75,9 @@ function LocaleRow({
         </Badge>
       </Flex>
       {status.needsReview ? (
-        <Typography variant="pi" textColor="warning600">
-          Automated quality warning{status.reviewNotes ? `: ${status.reviewNotes}` : ''}
+        <Typography variant="pi" textColor="warning600" style={{ whiteSpace: 'pre-line' }}>
+          {`Published, but please check these fields in the English entry:${
+            status.reviewNotes ? `\n${status.reviewNotes}` : ''}`}
         </Typography>
       ) : null}
       {status.lastError && (status.state === 'failed' || status.state === 'blocked') ? (

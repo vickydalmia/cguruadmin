@@ -48,15 +48,30 @@ beforeEach(() => {
 });
 
 describe('translateEntryLeaves', () => {
-  it('reports bounded source and rejected text for terminal quality failures', async () => {
+  it('publishes a single field that stays untranslated and flags it for review', async () => {
     const complete = vi.fn(async () => ({
       text: JSON.stringify({ title: 'English offer' }),
       inputTokens: 1, outputTokens: 1, model: 'test',
     }));
-    await expect(translateEntryLeaves(strapi, { complete } as any, CONFIG, LOCALE, [
+    const result = await translateEntryLeaves(strapi, { complete } as any, CONFIG, LOCALE, [
       leaf('title', 'English offer'),
+    ]);
+    expect(result.translations.get('title')).toBe('English offer');
+    expect(result.needsReview).toBe(true);
+    expect(result.reviewPaths).toEqual(['title']);
+    expect(result.reviewNotes[0]).toContain('title: published "English offer"');
+    // writer, writer correction, editor, editor correction
+    expect(complete).toHaveBeenCalledTimes(4);
+  });
+
+  it('reports bounded source and rejected text when a multi-field batch has no clean field', async () => {
+    const complete = vi.fn(async () => ({
+      text: JSON.stringify({ title: 'English offer', tagline: 'Another line' }),
+      inputTokens: 1, outputTokens: 1, model: 'test',
+    }));
+    await expect(translateEntryLeaves(strapi, { complete } as any, CONFIG, LOCALE, [
+      leaf('title', 'English offer'), leaf('tagline', 'Another line'),
     ])).rejects.toThrow('source="English offer", rejected="English offer"');
-    expect(complete).toHaveBeenCalledTimes(2);
   });
   it('converts restored schema ceilings to exact marker-visible ceilings', () => {
     const shortFact = maskProtectedValues('Save AED 20 today');
@@ -327,8 +342,8 @@ describe('translateEntryLeaves', () => {
         LOCALE,
         [leaf('description', 'Save 20% on AED 150 today')],
       ),
-    ).rejects.toThrow(/writer output failed validation .*protected-value-changed/);
-    expect(complete).toHaveBeenCalledTimes(2);
+    ).rejects.toThrow(/output failed validation .*protected-value-changed/);
+    expect(complete).toHaveBeenCalledTimes(4);
     expect(complete.mock.calls[1][0].user).toContain('{{CGPV_*}} marker exactly once');
   });
 
@@ -348,7 +363,7 @@ describe('translateEntryLeaves', () => {
         [leaf('body', '<p>Hello <strong>there</strong></p>', { kind: 'richtext' })],
       ),
     ).rejects.toThrow(/TRANSLATION_QUALITY_GATE_FAILED/);
-    expect(complete).toHaveBeenCalledTimes(2);
+    expect(complete).toHaveBeenCalledTimes(4);
   });
 
   it('uses the editor output rather than publishing the first draft', async () => {
@@ -443,7 +458,7 @@ describe('translateEntryLeaves', () => {
     expect(complete.mock.calls[1][0].user).toContain('## Hindi draft JSON');
   });
 
-  it('rejects an untranslated batch for a non-Latin target via the script check', async () => {
+  it('flags an untranslated field for a non-Latin target via the script check', async () => {
     const hindi = resolveContentLocale('hi', {
       countryCode: 'IN',
       countryName: 'India',
@@ -462,6 +477,6 @@ describe('translateEntryLeaves', () => {
         hindi,
         [leaf('tagline', 'Save more with this offer')],
       ),
-    ).rejects.toThrow(/target-language-missing/);
+    ).resolves.toMatchObject({ needsReview: true, reviewPaths: ['tagline'] });
   });
 });

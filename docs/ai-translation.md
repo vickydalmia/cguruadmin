@@ -75,15 +75,35 @@ edits made there.
   message, not the fingerprinted system prompt. The proper-name exemption is
   limited to actual entity `name` fields and footer navigation labels matching
   their explicitly linked store's English name exactly. Homepage hero title
-  overrides may likewise retain an exact store/brand name from the selected
-  Coupon or Deal. The source loader fetches only shallow store/brand names for
-  those hero relations. URL-only labels, unmatched overrides, promotional
-  titles and descriptions must be translated.
+  overrides may likewise retain a store/brand name from the selected Coupon or
+  Deal (matched ignoring capitalisation, spelling kept as the editor wrote
+  it), and any component `altText` may stay in Latin script when it is exactly
+  a Store or Brand name in the database. The source loader fetches only
+  shallow store/brand names for those hero relations. URL-only labels,
+  unmatched overrides, promotional titles and descriptions must be translated.
   If an SEO field exceeds its exact schema
   maximum, the focused correction asks the provider to compact only that
   field without truncating rich text or removing protected values.
-  Output that still fails is NEVER published: the current locale version is
-  retained and the complete job receives at most
+  Editors can write anything in English, so the gate never holds a whole
+  entry back for one field (one bare-name banner alt text kept the UAE Arabic
+  homepage on Black Friday content for nearly four weeks). After the
+  corrections each field is resolved on its own
+  (`src/translation/lenient-resolution.ts`): the clean editor output; else the
+  editor output whose only problem is "looks untranslated", published as is;
+  else the writer output if the editor broke a field the writer had right;
+  else the English source for that field — used only when the translation
+  would change a protected fact, break the HTML, overflow the field or is
+  missing, so a wrong price or link is never published. Every field that is
+  not a clean translation sets `needs_review` with one editor-facing line in
+  `review_notes`: the entry's Translation panel lists them ("Published, but
+  please check these fields in the English entry"), Country Setup shows an
+  "N need review" badge, and the worker logs `translation.job_needs_review`
+  with `alert: true`. Flagged fields keep no field fingerprint, so the next
+  English save or Re-translate translates them again; the repair scan does
+  not re-queue an entry only for its flagged, untranslated-looking text.
+  A chunk where no field produced usable text — or a multi-field chunk with
+  not a single clean field (a model glitch) — is still a quality failure: the
+  current locale version is retained and the complete job receives at most
   `TRANSLATION_QUALITY_RETRY_MAX` durable retries (default one), then becomes a
   visible terminal failure instead of spending indefinitely. Root taxonomy
   names may legitimately retain a registered Latin brand name; prose fields

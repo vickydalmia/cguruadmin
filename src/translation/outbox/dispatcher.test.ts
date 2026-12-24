@@ -529,6 +529,48 @@ describe('TranslationDispatcher — hash-current content', () => {
     mocks.store.upsertState.mockClear();
   });
 
+  it('publishes a leniently resolved entry, flags it for review and re-translates the flagged field next time', async () => {
+    const leaves = [
+      { path: 'name', kind: 'plain' as const, value: 'Store' },
+      { path: 'hero.banners.0.altText', kind: 'plain' as const, value: 'Dyson sale' },
+    ];
+    mocks.store.claim.mockResolvedValueOnce(contentJob);
+    mocks.loadPopulatedEntry.mockResolvedValueOnce(source).mockResolvedValueOnce(source);
+    mocks.collectTranslatableLeaves.mockReturnValue(leaves);
+    mocks.store.readState.mockResolvedValueOnce(null);
+    mocks.translateEntryLeaves.mockResolvedValueOnce({
+      translations: new Map([['name', 'المتجر'], ['hero.banners.0.altText', 'Dyson sale']]),
+      needsReview: true,
+      reviewNotes: ['hero.banners.0.altText: published "Dyson sale", which looks untranslated'],
+      reviewPaths: ['hero.banners.0.altText'],
+      inputTokens: 4,
+      outputTokens: 2,
+      model: 'fake',
+    });
+    mocks.writeLocaleVersion.mockResolvedValueOnce({
+      skippedRelations: [], missingDependencies: [], created: false,
+    });
+    mocks.store.upsertState.mockClear();
+    mocks.logTranslation.mockClear();
+
+    await expect(dispatcher().dispatchOne()).resolves.toBe(true);
+
+    expect(mocks.writeLocaleVersion).toHaveBeenCalledTimes(1);
+    const success = mocks.store.upsertState.mock.calls.at(-1)?.[3] as any;
+    expect(success).toMatchObject({
+      needsReview: true,
+      reviewNotes: expect.stringContaining('hero.banners.0.altText'),
+      translations: { name: 'المتجر', 'hero.banners.0.altText': 'Dyson sale' },
+    });
+    expect(Object.keys(success.leafSourceHashes)).toEqual(['name']);
+    expect(mocks.logTranslation).toHaveBeenCalledWith(
+      expect.anything(), 'warn', 'translation.job_needs_review',
+      expect.objectContaining({ fields: ['hero.banners.0.altText'], alert: true }),
+    );
+    mocks.writeLocaleVersion.mockClear();
+    mocks.store.upsertState.mockClear();
+  });
+
   it('does not repeat an unchanged terminal content failure every night', async () => {
     const nightlyJob = { ...contentJob, reason: 'nightly consistency' };
     mocks.store.claim.mockResolvedValueOnce(nightlyJob);
@@ -662,5 +704,35 @@ describe('TranslationDispatcher — hash-current content', () => {
     expect(mocks.translateEntryLeaves).not.toHaveBeenCalled();
     expect(mocks.writeLocaleVersion).toHaveBeenCalledTimes(1);
     expect(mocks.store.upsertState).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a leniently published field un-fingerprinted when rebuilding from memory', async () => {
+    mocks.store.claim.mockResolvedValueOnce(contentJob);
+    mocks.store.readState.mockResolvedValueOnce({
+      sourceHash: 'hash-1',
+      translations: { name: 'المتجر', 'hero.banners.0.altText': 'Dyson sale' },
+      // The lenient publish stored no fingerprint for the flagged alt text.
+      leafSourceHashes: { name: 'fingerprint-name' },
+      needsReview: true,
+      reviewNotes: 'hero › banners #1 › altText: published "Dyson sale"',
+    });
+    mocks.collectTranslatableLeaves.mockReturnValue([
+      { path: 'name', kind: 'plain', value: 'Store' },
+      { path: 'hero.banners.0.altText', kind: 'plain', value: 'Dyson sale' },
+    ]);
+    mocks.loadPopulatedEntry.mockResolvedValueOnce(source).mockResolvedValueOnce(source);
+    mocks.inspectLocaleVersion.mockResolvedValueOnce({ current: false, skippedRelations: [] });
+    mocks.writeLocaleVersion.mockResolvedValueOnce({
+      skippedRelations: [], missingDependencies: [], created: false,
+    });
+    mocks.store.upsertState.mockClear();
+    const { dispatchOne } = dispatcher();
+
+    await expect(dispatchOne()).resolves.toBe(true);
+
+    expect(mocks.translateEntryLeaves).not.toHaveBeenCalled();
+    const success = mocks.store.upsertState.mock.calls.at(-1)?.[3] as any;
+    expect(Object.keys(success.leafSourceHashes)).toEqual(['name']);
+    expect(success).toMatchObject({ needsReview: true, reviewNotes: expect.stringContaining('altText') });
   });
 });

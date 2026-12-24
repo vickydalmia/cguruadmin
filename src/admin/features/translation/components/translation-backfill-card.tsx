@@ -61,6 +61,9 @@ function StatusBadges({ status }: { status: TranslationOutboxStatus }) {
       <Badge variant={summary.processing ? 'primary' : 'neutral'}>{`${formatCount(summary.processing)} running`}</Badge>
       <Badge variant={summary.blocked ? 'warning' : 'neutral'}>{`${formatCount(summary.blocked)} blocked`}</Badge>
       <Badge variant={summary.failed ? 'danger' : 'neutral'}>{`${formatCount(summary.failed)} failed`}</Badge>
+      {summary.needsReview ? (
+        <Badge variant="warning">{`${formatCount(summary.needsReview)} need review`}</Badge>
+      ) : null}
       <Badge variant="success">{`${formatCount(summary.deliveredToday)} done today`}</Badge>
       <Badge>
         {`${formatUsd(summary.costTodayUsd)} today${summary.dailyBudgetUsd ? ` of ${formatUsd(summary.dailyBudgetUsd)} budget` : ''}`}

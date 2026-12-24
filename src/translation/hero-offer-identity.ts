@@ -12,7 +12,11 @@ export function heroOfferIdentityName(item: any, title: string): string | undefi
       if (typeof relation?.documentId !== 'string' || !relation.documentId) continue;
       if (typeof relation.name !== 'string') continue;
       const name = relation.name.trim();
-      if (name && title.trim() === name) return name;
+      // Case-insensitive: editors write "Adidas KSA" for the store "adidas KSA".
+      // The editor's spelling is what must survive translation unchanged.
+      if (name && title.trim().toLocaleLowerCase('en') === name.toLocaleLowerCase('en')) {
+        return title.trim();
+      }
     }
   }
   return undefined;
