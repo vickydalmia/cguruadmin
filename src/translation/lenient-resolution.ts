@@ -6,11 +6,11 @@
 // homepage on Black Friday content for nearly four weeks.
 //
 // Each field is resolved on its own, best first:
-//   1. the editor's output, when it is clean;
-//   2. the editor's output with only "looks untranslated" problems — it is
-//      still the model's translation, so it is published and flagged;
-//   3. the writer's output, when the editor broke a field the writer had right;
-//   4. the English source, when every model output would change facts
+//   1. a clean translation, from the editor or else the writer pass (the
+//      editor sometimes breaks or reverts a field the writer had right);
+//   2. a translation with only "looks untranslated" problems — it is still
+//      the model's text, so it is published and flagged;
+//   3. the English source, when every model output would change facts
 //      (prices, codes, links), break formatting, overflow the field, or is
 //      missing. English is never wrong, only untranslated.
 // Every field that is not a clean translation is listed for the editor to
@@ -54,6 +54,22 @@ export type ResolvedChunk = {
    */
   nothingTranslated: boolean;
 };
+
+/**
+ * Editor-facing field name: "hero.banners.1.altText" → "hero › banners #2 ›
+ * altText". Repeatable rows are numbered from 1, as editors see them.
+ */
+export function fieldLabel(path: string): string {
+  const parts: string[] = [];
+  for (const segment of path.split('.')) {
+    if (/^\d+$/u.test(segment) && parts.length > 0) {
+      parts[parts.length - 1] += ` #${Number(segment) + 1}`;
+    } else {
+      parts.push(segment);
+    }
+  }
+  return parts.join(' › ');
+}
 
 function excerpt(value: string): string {
   const chars = [...value.replace(/\s+/gu, ' ').trim()];
@@ -101,48 +117,38 @@ export function resolveChunkLeniently(
   let cleanFields = 0;
 
   for (const leaf of chunk) {
-    const editorValue = restored(leaf.path, editorBatch, masks);
-    const editorIssues = editorProblems.get(leaf.path);
-    const writerValue = restored(leaf.path, writerBatch, masks);
-    const writerIssues = writerProblems.get(leaf.path);
-
-    if (editorValue !== undefined && !editorIssues) {
-      values.set(leaf.path, editorValue);
+    const candidates = [
+      { value: restored(leaf.path, editorBatch, masks), issues: editorProblems.get(leaf.path) },
+      { value: restored(leaf.path, writerBatch, masks), issues: writerProblems.get(leaf.path) },
+    ];
+    // A clean translation from either pass beats an untranslated-looking one:
+    // the editor reverting a good draft to English must not win.
+    const clean = candidates.find((candidate) => candidate.value !== undefined && !candidate.issues);
+    if (clean) {
+      values.set(leaf.path, clean.value!);
       modelFields += 1;
       cleanFields += 1;
       continue;
     }
-    if (editorValue !== undefined && softOnly(editorIssues)) {
-      values.set(leaf.path, editorValue);
+    const soft = candidates.find((candidate) => candidate.value !== undefined && softOnly(candidate.issues));
+    if (soft) {
+      values.set(leaf.path, soft.value!);
       modelFields += 1;
       reviews.push({
         path: leaf.path,
         kept: 'model',
-        note: `${leaf.path}: published ${excerpt(editorValue)}, which looks untranslated — check it reads correctly in this language`,
+        note: `${fieldLabel(leaf.path)}: published ${excerpt(soft.value!)}, which looks untranslated — check it reads correctly in this language`,
       });
       continue;
     }
-    if (writerValue !== undefined && softOnly(writerIssues)) {
-      values.set(leaf.path, writerValue);
-      modelFields += 1;
-      if (!writerIssues) cleanFields += 1;
-      if (writerIssues) {
-        reviews.push({
-          path: leaf.path,
-          kept: 'model',
-          note: `${leaf.path}: published ${excerpt(writerValue)}, which looks untranslated — check it reads correctly in this language`,
-        });
-      }
-      continue;
-    }
-    const issues = editorIssues ?? writerIssues ?? ['missing'];
+    const issues = candidates[0].issues ?? candidates[1].issues ?? ['missing'];
     const reason = issues.map((problem) => HARD_REASON[problem]).find(Boolean)
       ?? 'the translation failed the quality check';
     values.set(leaf.path, leaf.value);
     reviews.push({
       path: leaf.path,
       kept: 'english',
-      note: `${leaf.path}: English kept because ${reason} — check the English text ${excerpt(leaf.value)}`,
+      note: `${fieldLabel(leaf.path)}: English kept because ${reason} — check the English text ${excerpt(leaf.value)}`,
     });
   }
 

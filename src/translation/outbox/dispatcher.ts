@@ -594,6 +594,16 @@ export class TranslationDispatcher {
     if (textCurrent && !state?.leafSourceHashes) {
       await this.store.seedFieldFingerprints?.(job.uid, job.documentId, job.targetLocale, hash, leafSourceHashes);
     }
+    // Rebuilding from memory must not re-fingerprint a field that was
+    // published leniently (it was stored without one): the next English save
+    // has to translate it again instead of reusing the flagged text.
+    if (textCurrent && state?.leafSourceHashes) {
+      for (const path of Object.keys(leafSourceHashes)) {
+        if (!Object.prototype.hasOwnProperty.call(state.leafSourceHashes, path)) {
+          delete leafSourceHashes[path];
+        }
+      }
+    }
 
     // Required localized relations are publication dependencies, not a text
     // failure. Resolve them before the provider so a child that has not been

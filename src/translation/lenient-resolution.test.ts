@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TranslatableLeaf } from './field-map';
-import { resolveChunkLeniently } from './lenient-resolution';
+import { fieldLabel, resolveChunkLeniently } from './lenient-resolution';
 import { maskProtectedValues } from './validate';
 
 const arabic = /\p{Script=Arabic}/u;
@@ -40,6 +40,26 @@ describe('lenient per-field resolution', () => {
     const result = resolveChunkLeniently(chunk, writer, editor, arabic, masksFor(chunk));
     expect(result.values.get('body')).toBe('<p>مرحبا <strong>هناك</strong></p>');
     expect(result.reviews).toEqual([]);
+  });
+
+  it('prefers a clean writer translation over an editor pass that reverted it to English', () => {
+    const chunk = [leaf('title', 'Holiday deals'), leaf('tagline', 'Shop the sale')];
+    const writer = { title: 'عروض العطلات', tagline: 'تسوّق التخفيضات' };
+    const editor = { title: 'Holiday deals', tagline: 'تسوّق التخفيضات' };
+    const result = resolveChunkLeniently(chunk, writer, editor, arabic, masksFor(chunk));
+    expect(result.values.get('title')).toBe('عروض العطلات');
+    expect(result.reviews).toEqual([]);
+  });
+
+  it('labels repeatable rows from 1 for editors', () => {
+    expect(fieldLabel('hero.banners.1.altText')).toBe('hero › banners #2 › altText');
+    expect(fieldLabel('sections.0.links.3.label')).toBe('sections #1 › links #4 › label');
+    expect(fieldLabel('title')).toBe('title');
+    const chunk = [leaf('hero.heading', 'Offers'), leaf('hero.banners.1.altText', 'Dyson sale')];
+    const out = { 'hero.heading': 'عروض', 'hero.banners.1.altText': 'Dyson sale' };
+    const result = resolveChunkLeniently(chunk, out, out, arabic, masksFor(chunk));
+    expect(result.reviews[0].note).toMatch(/^hero › banners #2 › altText: published "Dyson sale"/);
+    expect(result.reviews[0].path).toBe('hero.banners.1.altText');
   });
 
   it('treats a multi-field batch with no clean field as a provider failure', () => {

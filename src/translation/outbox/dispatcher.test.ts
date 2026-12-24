@@ -705,4 +705,34 @@ describe('TranslationDispatcher — hash-current content', () => {
     expect(mocks.writeLocaleVersion).toHaveBeenCalledTimes(1);
     expect(mocks.store.upsertState).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps a leniently published field un-fingerprinted when rebuilding from memory', async () => {
+    mocks.store.claim.mockResolvedValueOnce(contentJob);
+    mocks.store.readState.mockResolvedValueOnce({
+      sourceHash: 'hash-1',
+      translations: { name: 'المتجر', 'hero.banners.0.altText': 'Dyson sale' },
+      // The lenient publish stored no fingerprint for the flagged alt text.
+      leafSourceHashes: { name: 'fingerprint-name' },
+      needsReview: true,
+      reviewNotes: 'hero › banners #1 › altText: published "Dyson sale"',
+    });
+    mocks.collectTranslatableLeaves.mockReturnValue([
+      { path: 'name', kind: 'plain', value: 'Store' },
+      { path: 'hero.banners.0.altText', kind: 'plain', value: 'Dyson sale' },
+    ]);
+    mocks.loadPopulatedEntry.mockResolvedValueOnce(source).mockResolvedValueOnce(source);
+    mocks.inspectLocaleVersion.mockResolvedValueOnce({ current: false, skippedRelations: [] });
+    mocks.writeLocaleVersion.mockResolvedValueOnce({
+      skippedRelations: [], missingDependencies: [], created: false,
+    });
+    mocks.store.upsertState.mockClear();
+    const { dispatchOne } = dispatcher();
+
+    await expect(dispatchOne()).resolves.toBe(true);
+
+    expect(mocks.translateEntryLeaves).not.toHaveBeenCalled();
+    const success = mocks.store.upsertState.mock.calls.at(-1)?.[3] as any;
+    expect(Object.keys(success.leafSourceHashes)).toEqual(['name']);
+    expect(success).toMatchObject({ needsReview: true, reviewNotes: expect.stringContaining('altText') });
+  });
 });
